@@ -7,6 +7,8 @@ import { Paragraph } from './blocks/Paragraph';
 import { Cta } from './blocks/Cta';
 import { Divider } from './blocks/Divider';
 import { Footer } from './blocks/Footer';
+import { Summary } from './blocks/Summary';
+import { Address } from './blocks/Address';
 
 export type Field = { name: string; label: string; type: 'text' | 'textarea' | 'url'; required?: boolean };
 // deprecated: still validates and renders (possibly nothing), but editors can no longer add it.
@@ -32,6 +34,20 @@ export const blocks: Record<string, BlockDef> = {
     fields: [
       { name: 'label', label: 'Label', type: 'text', required: true },
       { name: 'href', label: 'Link', type: 'url', required: true },
+    ],
+  },
+  summary: {
+    label: 'Summary', description: 'Order facts: number, date, total', component: Summary,
+    fields: [
+      { name: 'title', label: 'Title', type: 'text' },
+      { name: 'rows', label: 'Rows, one "Label: value" per line', type: 'textarea', required: true },
+    ],
+  },
+  address: {
+    label: 'Address', description: 'Delivery or pickup address', component: Address,
+    fields: [
+      { name: 'title', label: 'Title', type: 'text' },
+      { name: 'address', label: 'Address', type: 'textarea', required: true },
     ],
   },
   divider: { label: 'Divider', description: 'Horizontal rule', component: Divider, fields: [] },

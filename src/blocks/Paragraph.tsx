@@ -4,10 +4,11 @@ import { theme } from '../theme';
 export type ParagraphProps = { body: string };
 
 export function Paragraph({ body }: ParagraphProps) {
+  const { space, color, type } = theme;
   return (
-    <Section style={{ padding: '8px 32px' }}>
+    <Section style={{ padding: `${space.sm} ${space.lg}` }}>
       {body.split(/\n{2,}/).map((p, i) => (
-        <Text key={i} style={{ fontSize: 16, lineHeight: '24px', color: theme.ink, margin: '0 0 12px' }}>{p}</Text>
+        <Text key={i} style={{ ...type.body, color: color.text, margin: `0 0 ${space.md}` }}>{p}</Text>
       ))}
     </Section>
   );

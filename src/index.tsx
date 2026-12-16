@@ -69,8 +69,8 @@ export async function renderEmail(doc: EmailDoc): Promise<string> {
     <Html lang="en">
       <Head />
       {doc.preview && <Preview>{doc.preview}</Preview>}
-      <Body style={{ background: theme.bg, fontFamily: theme.font, margin: 0, padding: '24px 0' }}>
-        <Container style={{ background: '#fff', borderRadius: 8, maxWidth: 600 }}>
+      <Body style={{ background: theme.color.page, fontFamily: theme.font, margin: 0, padding: `${theme.space.lg} 0` }}>
+        <Container style={{ background: theme.color.surface, maxWidth: 600 }}>
           {doc.blocks.map((b) => {
             const def = blocks[b.type];
             if (!def) throw new Error(`Unknown block type "${b.type}"`);

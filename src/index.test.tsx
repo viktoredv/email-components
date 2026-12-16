@@ -29,6 +29,12 @@ describe('blocks', () => {
     }
   });
 
+  it('resolves design tokens to email-safe values (no rem, no CSS variables)', async () => {
+    const html = await renderEmail(doc);
+    expect(html).not.toMatch(/\d(\.\d+)?rem\b/);
+    expect(html).not.toContain('var(--');
+  });
+
   it('stays under the Gmail clipping limit', async () => {
     expect(Buffer.byteLength(await renderEmail(doc))).toBeLessThan(102 * 1024);
   });

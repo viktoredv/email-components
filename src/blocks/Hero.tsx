@@ -7,7 +7,7 @@ export function Hero({ heading, subheading, imageUrl }: HeroProps) {
   const { space, color, type } = theme;
   return (
     <Section style={{ padding: `${space.lg} ${space.lg} ${space.sm}` }}>
-      {imageUrl && <Img src={imageUrl} alt="" width="536" style={{ width: '100%', marginBottom: space.md }} />}
+      {imageUrl && <Img src={imageUrl} alt="" width={theme.email.contentWidth} style={{ width: theme.email.fill, marginBottom: space.md }} />}
       <Heading as="h1" style={{ ...type.heading, margin: 0, color: color.text }}>{heading}</Heading>
       {subheading && <Text style={{ ...type.body, color: color.muted, margin: `${space.sm} 0 0` }}>{subheading}</Text>}
     </Section>

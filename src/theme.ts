@@ -31,6 +31,7 @@ export const theme = {
     small: type(label01),
     eyebrow: { ...type(label01), textTransform: 'uppercase' as const },
   },
+  link: { textDecoration: 'underline' },
   line: `${HAIRLINE} solid ${color.border}`,
   button: { padding: `${px(spacing04)} ${space.lg}` },
   email: {

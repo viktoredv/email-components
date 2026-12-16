@@ -10,7 +10,7 @@ const RULES: [string, RegExp][] = [
   ['an rgb/hsl color', /\b(rgba?|hsla?)\(/],
   // A plain 0 (a reset, e.g. margin: 0) is allowed: it is the absence of a value, not a design decision.
   ['a numeric style value', /\b(fontSize|fontWeight|lineHeight|letterSpacing|width|maxWidth|minWidth|height|padding\w*|margin\w*|borderRadius|border\w*Width)\s*[:=]\s*['"`{]?\s*(?!0(?![.\d]))\d/],
-  ['a raw text-transform', /textTransform\s*:/],
+  ['a raw text-transform or decoration', /(textTransform|textDecoration)\s*:\s*['"`]/],
 ];
 
 const files = DIRS.flatMap((d) => readdirSync(d).filter((f) => f.endsWith('.tsx')).map((f) => join(d, f)));

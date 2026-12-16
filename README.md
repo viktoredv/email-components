@@ -17,3 +17,4 @@ React Email building blocks used by the email editor. Every change goes through 
 1. Add the component in `src/blocks/`.
 2. Register it in `blocks`.
 3. Add sample content in `src/index.test.tsx`. The test fails until you do.
+

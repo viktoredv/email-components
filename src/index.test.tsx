@@ -6,6 +6,8 @@ const sample: Record<string, Record<string, string>> = {
   hero: { heading: 'Winter sale', subheading: 'Up to 40% off', imageUrl: 'https://example.com/a.png' },
   paragraph: { body: 'First para.\n\nSecond para.' },
   cta: { label: 'Shop now', href: 'https://example.com/shop' },
+  summary: { title: 'Your order', rows: 'Order number: 123-456\nTotal: 499 kr' },
+  address: { title: 'Delivering to', address: 'Anna Svensson\nStorgatan 1\n211 42 Malmö' },
   divider: {},
   footer: { text: 'Acme AB, Malmö', unsubscribeUrl: 'https://example.com/unsub' },
 };
@@ -26,7 +28,7 @@ describe('blocks', () => {
     for (const [type, values] of Object.entries(sample)) {
       if (blocks[type].deprecated) continue;
       for (const v of Object.values(values)) {
-        for (const part of v.split(/\n+/)) expect(html).toContain(part);
+        for (const part of v.split(/\n+|: /)) expect(html).toContain(part);
       }
     }
   });

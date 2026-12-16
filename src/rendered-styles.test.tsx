@@ -30,6 +30,8 @@ const mark = (s: string) => (markers.add(s), s);
 function swap(v: unknown): unknown {
   if (typeof v === 'number') { const n = nextMarker(); markers.add(String(n)); markers.add(`${n}px`); return n; }
   if (typeof v === 'string') {
+    if (/^https?:\/\//.test(v)) return mark(`https://marker.test/${nextMarker()}.woff2`); // font file addresses
+    if (!/\d|#/.test(v)) words.add(v.replace(/^['"]|['"]$/g, '').toLowerCase()); // whole names, e.g. "IBM Plex Sans"
     if (v.includes(',')) for (const f of v.split(',')) words.add(f.trim().replace(/^['"]|['"]$/g, '').toLowerCase()); // font stacks
     // One pass, so a marker is never rewritten by a later rule.
     return v.replace(/#[0-9a-fA-F]{3,8}\b|-?\d*\.?\d+(?:px|em|rem|%)?|[A-Za-z][\w.-]*/g, (t) => {
@@ -54,6 +56,13 @@ function declarations(html: string): Decl[] {
       const i = d.indexOf(':');
       if (i > 0) out.push({ prop: d.slice(0, i).trim().toLowerCase(), value: d.slice(i + 1).trim(), where: `<${m[1]} style>` });
     }
+  // <style> blocks too (web fonts, or anything someone adds to the head): every declaration is checked.
+  for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g))
+    for (const block of m[1].matchAll(/\{([^{}]*)\}/g))
+      for (const d of decode(block[1]).split(';')) {
+        const i = d.indexOf(':');
+        if (i > 0) out.push({ prop: d.slice(0, i).trim().toLowerCase(), value: d.slice(i + 1).trim(), where: '<style>' });
+      }
   for (const m of html.matchAll(/<(\w+)[^>]*?\s(width|height|bgcolor|color)="([^"]*)"/g))
     out.push({ prop: `@${m[2]}`, value: m[3], where: `<${m[1]} ${m[2]}>` });
   return out;
@@ -61,17 +70,18 @@ function declarations(html: string): Decl[] {
 const atoms = (d: Decl) =>
   d.prop === 'font-family'
     ? d.value.split(',').map((f) => f.trim().replace(/^['"]|['"]$/g, ''))
-    : d.value.split(/[\s,]+/).filter(Boolean);
+    : d.value.split(/[\s,]+/).filter(Boolean).map((a) => a.replace(/^(url|format)\(|\)$/g, '').replace(/^['"]|['"]$/g, ''));
 
 // ---- 3. React Email's own defaults, per property: render each primitive with no styling ----
 const baseline = new Map<string, Set<string>>();
 async function collectBaseline() {
   const bare: [string, Record<string, unknown>][] = [
     ['Html', {}], ['Head', {}], ['Body', {}], ['Container', {}], ['Section', {}], ['Row', {}], ['Column', {}],
+    ['Font', { fontFamily: 'zz-baseline', fallbackFontFamily: 'zz-baseline', webFont: { url: 'zz-baseline', format: 'woff2' } }],
     ['Text', {}], ['Heading', {}], ['Link', { href: 'x' }], ['Button', { href: 'x' }], ['Hr', {}], ['Img', { src: 'x' }], ['Preview', {}],
   ];
   for (const [name, props] of bare) {
-    const selfClosing = ['Hr', 'Img', 'Head'].includes(name);
+    const selfClosing = ['Hr', 'Img', 'Head', 'Font'].includes(name);
     const html = await render(createElement((Email as any)[name], props, ...(selfClosing ? [] : [name === 'Preview' ? 'p' : 'x'])));
     for (const d of declarations(html)) for (const a of atoms(d)) (baseline.get(d.prop) ?? baseline.set(d.prop, new Set()).get(d.prop)!).add(a);
   }
@@ -91,6 +101,10 @@ describe('rendered styles come only from theme.ts', () => {
 
   it('renders every block, so nothing escapes the check', () => {
     expect(Object.keys(sample).sort()).toEqual(Object.keys(blocks).sort());
+  });
+
+  it('links no external stylesheets', () => {
+    expect(html.match(/<link[^>]+rel=["']?stylesheet[^>]*>/gi) ?? []).toEqual([]);
   });
 
   it('contains no value that survived swapping the theme', () => {

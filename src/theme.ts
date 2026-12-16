@@ -1,6 +1,7 @@
 // The only place style values come from. Components never contain literal sizes, colors or weights
 // (src/no-hardcoded.test.ts enforces it). To swap design systems (e.g. Carbon -> Skapa), change this file only.
 // Email clients don't support CSS variables and handle rem badly, so tokens are resolved to px/hex here.
+import { createRequire } from 'node:module';
 import { blue60, gray10, gray20, gray70, gray100, white } from '@carbon/colors';
 import { baseFontSize, spacing03, spacing04, spacing05, spacing07 } from '@carbon/layout';
 import { body02, fontFamilies, fontWeights, heading03, heading04, label01 } from '@carbon/type';
@@ -18,8 +19,30 @@ const EMAIL_WIDTH = 600; // the de facto email width; wider gets cropped or scal
 const HAIRLINE = '1px';
 export const brand = { name: 'Acme' };
 
+// IBM Plex Sans as a web font. The file address follows the installed @ibm/plex-sans version, so a font update
+// is a normal dependency PR. For production, self-host these files on your own domain (privacy: every open
+// fetches the font, sending the recipient's IP to whoever hosts it). Gmail and Outlook on Windows ignore web
+// fonts and use the fallbacks.
+const plexVersion: string = createRequire(import.meta.url)('@ibm/plex-sans/package.json').version;
+const PLEX_FILES = `https://cdn.jsdelivr.net/npm/@ibm/plex-sans@${plexVersion}/fonts/complete/woff2`;
+const [webFontName, ...carbonFallbacks] = fontFamilies.sans.split(',').map((f) => f.trim().replace(/^'|'$/g, ''));
+// Outlook on Windows only reads the first fallback (mso-font-alt) and shows Times New Roman for names it doesn't
+// know, like system-ui. Arial goes first; names that aren't plain identifiers (e.g. .SFNSText-Regular) get quoted.
+const EMAIL_SAFE_FALLBACK = 'Arial';
+const fallbacks = [EMAIL_SAFE_FALLBACK, ...carbonFallbacks].map((f) => (/^[A-Za-z-][\w-]*$/.test(f) ? f : `'${f}'`));
+
 export const theme = {
-  font: fontFamilies.sans, // IBM Plex Sans where installed (Apple Mail), system fallback elsewhere
+  font: {
+    stack: fontFamilies.sans,
+    web: {
+      name: webFontName,
+      fallbacks,
+      files: [
+        { weight: fontWeights.regular, url: `${PLEX_FILES}/IBMPlexSans-Regular.woff2` },
+        { weight: fontWeights.semibold, url: `${PLEX_FILES}/IBMPlexSans-SemiBold.woff2` },
+      ],
+    },
+  },
   color,
   space,
   weight: { regular: fontWeights.regular, semibold: fontWeights.semibold },

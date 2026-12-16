@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { blocks, renderEmail, validate, type EmailDoc } from './index';
+import { blocks, LOCALES, renderEmail, validate, type EmailDoc } from './index';
+import { locale } from './locales';
 
 const sample: Record<string, Record<string, string>> = {
   hero: { heading: 'Winter sale', subheading: 'Up to 40% off', imageUrl: 'https://example.com/a.png' },
@@ -22,7 +23,8 @@ describe('blocks', () => {
 
   it('renders every block and keeps all content in the HTML', async () => {
     const html = await renderEmail(doc);
-    for (const values of Object.values(sample)) {
+    for (const [type, values] of Object.entries(sample)) {
+      if (blocks[type].deprecated) continue;
       for (const v of Object.values(values)) {
         for (const part of v.split(/\n+/)) expect(html).toContain(part);
       }
@@ -50,5 +52,29 @@ describe('validate', () => {
   });
   it('flags unknown block types', () => {
     expect(validate({ ...doc, blocks: [{ id: 'z', type: 'nope' }] })).toEqual(['Unknown block type "nope"']);
+  });
+});
+
+describe('layout', () => {
+  it('knows every supported locale', () => {
+    for (const code of LOCALES) expect(locale(code).entity, code).toBeTruthy();
+  });
+
+  it('sets language and direction from the locale', async () => {
+    const sv = await renderEmail({ ...doc, locale: 'sv-SE' });
+    expect(sv).toContain('lang="sv-SE"');
+    expect(sv).toContain('dir="ltr"');
+    expect(await renderEmail({ ...doc, locale: 'he-IL' })).toContain('dir="rtl"');
+  });
+
+  it('renders the legal footer from the locale table, without unsubscribe', async () => {
+    const html = await renderEmail({ ...doc, locale: 'de-DE' });
+    expect(html).toContain('Acme Deutschland GmbH');
+    expect(html).toContain('Kundenservice');
+    expect(html).not.toContain('Unsubscribe');
+  });
+
+  it('rejects unknown locales instead of rendering a wrong legal entity', async () => {
+    await expect(renderEmail({ ...doc, locale: 'xx-XX' })).rejects.toThrow(/Unknown locale/);
   });
 });

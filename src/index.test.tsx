@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { blocks, renderEmail, validate, type EmailDoc } from './index';
 
 const sample: Record<string, Record<string, string>> = {
-  hero: { heading: 'Winter sale', subheading: 'Up to 40% off', imageUrl: 'https://example.com/a.png' },
+  hero: { heading: 'Winter sale', kicker: 'Up to 40% off', imageUrl: 'https://example.com/a.png' },
   paragraph: { body: 'First para.\n\nSecond para.' },
   cta: { label: 'Shop now', href: 'https://example.com/shop' },
   divider: {},

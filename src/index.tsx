@@ -18,7 +18,7 @@ export const blocks: Record<string, BlockDef> = {
     label: 'Hero', description: 'Big heading, optional image', component: Hero,
     fields: [
       { name: 'heading', label: 'Heading', type: 'text', required: true },
-      { name: 'subheading', label: 'Subheading', type: 'text' },
+      { name: 'kicker', label: 'Kicker', type: 'text' },
       { name: 'imageUrl', label: 'Image URL', type: 'url' },
     ],
   },

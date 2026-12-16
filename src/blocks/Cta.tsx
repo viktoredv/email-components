@@ -3,10 +3,12 @@ import { theme } from '../theme';
 
 export type CtaProps = { label: string; href: string };
 
+// Carbon buttons are square, left-aligned text with generous right padding.
 export function Cta({ label, href }: CtaProps) {
+  const { space, color, type } = theme;
   return (
-    <Section style={{ padding: '16px 32px' }}>
-      <Button href={href} style={{ background: theme.brand, color: '#fff', padding: '14px 28px', borderRadius: 999, fontSize: 16, fontWeight: 600 }}>
+    <Section style={{ padding: `${space.md} ${space.lg}` }}>
+      <Button href={href} style={{ ...type.body, background: color.brand, color: color.onBrand, padding: `14px 64px 14px ${space.md}` }}>
         {label}
       </Button>
     </Section>

@@ -6,7 +6,8 @@
   "main": "src/index.tsx",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "compat": "sh scripts/compat.sh"
   },
   "dependencies": {
     "@carbon/colors": "^11.64.0",
@@ -21,6 +22,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

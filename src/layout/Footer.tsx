@@ -6,7 +6,7 @@ import type { Locale } from '../locales';
 export function Footer({ locale }: { locale: Locale }) {
   const { space, color, type } = theme;
   const small = { ...type.small, color: color.muted, margin: 0 };
-  const link = { ...type.small, color: color.text, textDecoration: 'underline' };
+  const link = { ...type.small, ...theme.link, color: color.text };
   return (
     <Section style={{ padding: `${space.lg} ${space.lg}`, background: color.page }}>
       <Text style={{ ...small, marginBottom: space.sm }}>

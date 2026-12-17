@@ -66,6 +66,8 @@ export type Block = { id: string; type: string };
 export type Content = Record<string, Record<string, string>>; // blockId -> field -> value
 export type EmailDoc = { subject: string; preview?: string; locale?: string; blocks: Block[]; content: Content };
 export { LOCALES } from './locales';
+// For editors that draw an inline canvas: the same tokens the components use, so the canvas follows the repo.
+export { theme } from './theme';
 
 /** Returns human-readable problems; empty array means the content fits this component version. */
 export function validate(doc: EmailDoc): string[] {

@@ -22,7 +22,7 @@ export function Layout({ locale, preview, children }: { locale: Locale; preview?
       <Body style={{ background: color.surface, fontFamily: font.stack, margin: 0, padding: `${space.lg} 0` }}>
         <Container style={{ background: color.surface, maxWidth: email.width }}>
           <Header />
-          <div style={{ padding: `${space.sm} 0 ${space.md}` }}>{children}</div>
+          <div data-part="content" style={{ padding: `${space.sm} 0 ${space.md}` }}>{children}</div>
           <Footer locale={locale} />
         </Container>
       </Body>

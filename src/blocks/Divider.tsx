@@ -3,7 +3,7 @@ import { theme } from '../theme';
 
 export function Divider() {
   return (
-    <Section style={{ padding: `${theme.space.sm} ${theme.space.lg}` }}>
+    <Section className={theme.gutter.className} style={{ padding: `${theme.space.sm} ${theme.gutter.desktop}` }}>
       <Hr style={{ borderColor: theme.color.border, margin: 0 }} />
     </Section>
   );

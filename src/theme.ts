@@ -16,6 +16,7 @@ const space = { sm: px(spacing03), md: px(spacing05), lg: px(spacing07) };
 
 // Not design tokens: constraints of email itself and brand content. No design system defines these.
 const EMAIL_WIDTH = 600; // the de facto email width; wider gets cropped or scaled in many inboxes
+const DESKTOP_GUTTER = 0; // content runs flush to the 600px column on desktop
 const HAIRLINE = '1px';
 export const brand = { name: 'Acme' };
 
@@ -56,10 +57,13 @@ export const theme = {
   },
   link: { textDecoration: 'underline' },
   line: `${HAIRLINE} solid ${color.border}`,
+  // Side padding of every block: none on desktop, a Carbon gutter on phones so text never touches the screen edge.
+  // Phones get it through a media query (Layout), which Gmail and Apple Mail honor; Outlook on Windows is desktop-only.
+  gutter: { desktop: `${DESKTOP_GUTTER}px`, mobile: space.md, className: 'gutter', breakpoint: EMAIL_WIDTH },
   button: { padding: `${px(spacing04)} ${space.lg}` },
   email: {
     width: EMAIL_WIDTH,
-    contentWidth: EMAIL_WIDTH - 2 * toPx(spacing07), // full-width images inside the lg side padding
+    contentWidth: EMAIL_WIDTH - 2 * DESKTOP_GUTTER, // full-width images
     fill: '100%', // images shrink with the column on small screens
   },
 };

@@ -5,13 +5,13 @@ export type SummaryProps = { title?: string; rows: string };
 
 // Key-value facts like order number, date and total, one "Label: value" per line.
 export function Summary({ title, rows }: SummaryProps) {
-  const { space, color, type, weight, line } = theme;
+  const { space, color, type, weight, line, gutter } = theme;
   const lines = rows.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
     const i = l.indexOf(':');
     return i < 0 ? ['', l] : [l.slice(0, i).trim(), l.slice(i + 1).trim()];
   });
   return (
-    <Section style={{ padding: `${space.sm} ${space.lg}` }}>
+    <Section className={gutter.className} style={{ padding: `${space.sm} ${gutter.desktop}` }}>
       <Section style={{ background: color.page, padding: `${space.sm} ${space.md}` }}>
         {title && <Text style={{ ...type.body, fontWeight: weight.semibold, color: color.text, margin: `${space.sm} 0` }}>{title}</Text>}
         {lines.map(([label, value], i) => (

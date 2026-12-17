@@ -5,7 +5,7 @@ import { brand, theme } from '../theme';
 export function Header() {
   const { space, color, type, line } = theme;
   return (
-    <Section style={{ padding: `${space.md} ${space.lg}`, borderBottom: line }}>
+    <Section className={theme.gutter.className} style={{ padding: `${space.md} ${theme.gutter.desktop}`, borderBottom: line }}>
       <Text style={{ ...type.wordmark, margin: 0, color: color.brand }}>{brand.name}</Text>
     </Section>
   );

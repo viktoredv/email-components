@@ -57,12 +57,17 @@ function declarations(html: string): Decl[] {
       if (i > 0) out.push({ prop: d.slice(0, i).trim().toLowerCase(), value: d.slice(i + 1).trim(), where: `<${m[1]} style>` });
     }
   // <style> blocks too (web fonts, or anything someone adds to the head): every declaration is checked.
-  for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g))
+  for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) {
+    // Media query conditions, e.g. (max-width: 600px): the breakpoint must come from the theme as well.
+    for (const q of decode(m[1]).matchAll(/@media[^{]*/g))
+      for (const c of q[0].matchAll(/\(\s*([\w-]+)\s*:\s*([^)]*)\)/g))
+        out.push({ prop: `@media ${c[1].toLowerCase()}`, value: c[2].trim(), where: '<style> @media' });
     for (const block of m[1].matchAll(/\{([^{}]*)\}/g))
       for (const d of decode(block[1]).split(';')) {
         const i = d.indexOf(':');
         if (i > 0) out.push({ prop: d.slice(0, i).trim().toLowerCase(), value: d.slice(i + 1).trim(), where: '<style>' });
       }
+  }
   for (const m of html.matchAll(/<(\w+)[^>]*?\s(width|height|bgcolor|color)="([^"]*)"/g))
     out.push({ prop: `@${m[2]}`, value: m[3], where: `<${m[1]} ${m[2]}>` });
   return out;
@@ -70,7 +75,7 @@ function declarations(html: string): Decl[] {
 const atoms = (d: Decl) =>
   d.prop === 'font-family'
     ? d.value.split(',').map((f) => f.trim().replace(/^['"]|['"]$/g, ''))
-    : d.value.split(/[\s,]+/).filter(Boolean).map((a) => a.replace(/^(url|format)\(|\)$/g, '').replace(/^['"]|['"]$/g, ''));
+    : d.value.split(/[\s,]+/).filter((a) => a && a !== '!important').map((a) => a.replace(/^(url|format)\(|\)$/g, '').replace(/^['"]|['"]$/g, ''));
 
 // ---- 3. React Email's own defaults, per property: render each primitive with no styling ----
 const baseline = new Map<string, Set<string>>();

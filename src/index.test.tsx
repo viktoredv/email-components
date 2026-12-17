@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { blocks, LOCALES, renderEmail, validate, type EmailDoc } from './index';
 import { locale } from './locales';
+import { richTextToPlain } from './richtext';
 
 const sample: Record<string, Record<string, string>> = {
   hero: { heading: 'Winter sale', subheading: 'Up to 40% off', imageUrl: 'https://example.com/a.png' },
-  paragraph: { body: 'First para.\n\nSecond para.' },
+  paragraph: { body: 'First <strong>bold</strong> para.\n\nSecond <a href="https://example.com/x">linked</a> para.' },
   cta: { label: 'Shop now', href: 'https://example.com/shop' },
   summary: { title: 'Your order', rows: 'Order number: 123-456\nTotal: 499 kr' },
   address: { title: 'Delivering to', address: 'Anna Svensson\nStorgatan 1\n211 42 Malmö' },
@@ -25,10 +26,12 @@ describe('blocks', () => {
 
   it('renders every block and keeps all content in the HTML', async () => {
     const html = await renderEmail(doc);
+    const text = html.replace(/<[^>]+>/g, '');
     for (const [type, values] of Object.entries(sample)) {
       if (blocks[type].deprecated) continue;
-      for (const v of Object.values(values)) {
-        for (const part of v.split(/\n+|: /)) expect(html).toContain(part);
+      for (const [name, raw] of Object.entries(values)) {
+        const v = blocks[type].fields.find((f) => f.name === name)?.type === 'richtext' ? richTextToPlain(raw) : raw;
+        for (const part of v.split(/\n+|: /)) expect(text.includes(part) || html.includes(part), part).toBe(true); // URLs live in attributes
       }
     }
   });

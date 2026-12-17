@@ -56,6 +56,7 @@ export const theme = {
     eyebrow: { ...type(label01), textTransform: 'uppercase' as const },
   },
   link: { textDecoration: 'underline' },
+  emphasis: { em: { fontStyle: 'italic' as const } },
   line: `${HAIRLINE} solid ${color.border}`,
   // Side padding of every block: none on desktop, a Carbon gutter on phones so text never touches the screen edge.
   // Phones get it through a media query (Layout), which Gmail and Apple Mail honor; Outlook on Windows is desktop-only.

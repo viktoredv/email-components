@@ -11,7 +11,7 @@ import { theme } from './theme';
 
 const sample: Record<string, Record<string, string>> = {
   hero: { heading: 'Heading', subheading: 'Sub', imageUrl: 'https://example.com/a.png' },
-  paragraph: { body: 'One.\n\nTwo.' },
+  paragraph: { body: 'One <strong>bold</strong> <em>it</em>.\n\nTwo <a href="https://example.com">link</a>.' },
   summary: { title: 'Summary', rows: 'Order: 1\nTotal: 2' },
   address: { title: 'To', address: 'A\nB' },
   cta: { label: 'Go', href: 'https://example.com' },

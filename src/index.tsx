@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { render } from '@react-email/render';
 import { Layout } from './layout/Layout';
+import { richTextToPlain } from './richtext';
 import { locale as getLocale } from './locales';
 import { Hero } from './blocks/Hero';
 import { Paragraph } from './blocks/Paragraph';
@@ -10,7 +11,8 @@ import { Footer } from './blocks/Footer';
 import { Summary } from './blocks/Summary';
 import { Address } from './blocks/Address';
 
-export type Field = { name: string; label: string; type: 'text' | 'textarea' | 'url'; required?: boolean };
+// richtext: inline <strong>, <em>, <a href>, <br> (see richtext.tsx). Plain text is valid richtext.
+export type Field = { name: string; label: string; type: 'text' | 'textarea' | 'richtext' | 'url'; required?: boolean };
 // deprecated: still validates and renders (possibly nothing), but editors can no longer add it.
 type BlockDef = { label: string; description: string; fields: Field[]; component: ComponentType<any>; deprecated?: boolean };
 
@@ -27,7 +29,7 @@ export const blocks: Record<string, BlockDef> = {
   },
   paragraph: {
     label: 'Paragraph', description: 'Body copy', component: Paragraph,
-    fields: [{ name: 'body', label: 'Text', type: 'textarea', required: true }],
+    fields: [{ name: 'body', label: 'Text', type: 'richtext', required: true }],
   },
   cta: {
     label: 'Button', description: 'Call to action', component: Cta,
@@ -73,7 +75,8 @@ export function validate(doc: EmailDoc): string[] {
     if (!def) { errors.push(`Unknown block type "${b.type}"`); continue; }
     const values = doc.content[b.id] ?? {};
     for (const f of def.fields) {
-      if (f.required && !values[f.name]?.trim()) errors.push(`${def.label}: "${f.label}" is required`);
+      const value = f.type === 'richtext' ? richTextToPlain(values[f.name] ?? '') : values[f.name];
+      if (f.required && !value?.trim()) errors.push(`${def.label}: "${f.label}" is required`);
     }
     for (const key of Object.keys(values)) {
       if (values[key] && !def.fields.some((f) => f.name === key)) errors.push(`${def.label}: field "${key}" no longer exists`);

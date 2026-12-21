@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blocks, LOCALES, renderEmail, validate, type EmailDoc } from './index';
+import { blocks, LOCALES, SOURCE_LOCALE, renderEmail, validate, type EmailDoc } from './index';
 import { locale } from './locales';
 import { richTextToPlain } from './richtext';
 
@@ -77,6 +77,13 @@ describe('layout', () => {
     expect(html).toContain('Acme Deutschland GmbH');
     expect(html).toContain('Kundenservice');
     expect(html).not.toContain('Unsubscribe');
+  });
+
+  it('renders the source locale with a placeholder footer, and never as a market', async () => {
+    const html = await renderEmail({ ...doc, locale: SOURCE_LOCALE });
+    expect(html).toContain('lang="en"');
+    expect(html).toContain('[Market entity]');
+    expect(LOCALES).not.toContain(SOURCE_LOCALE);
   });
 
   it('rejects unknown locales instead of rendering a wrong legal entity', async () => {

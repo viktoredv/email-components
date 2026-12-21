@@ -67,7 +67,14 @@ export const LOCALES = [
   'he-IL', 'tr-TR', 'uk-UA', 'lt-LT',
 ];
 
+// The scenario's source (parent) content. Never sent, so its footer shows placeholders instead of a legal entity.
+export const SOURCE_LOCALE = 'EN-R1';
+
 export function locale(code = 'en-GB'): Locale {
+  if (code === SOURCE_LOCALE) {
+    const base = 'https://example.com';
+    return { code: 'en', lang: 'en', dir: 'ltr', entity: '[Market entity]', address: '[Market address]', links: { help: `${base}/customer-service`, privacy: `${base}/privacy` }, labels: labels.en };
+  }
   const [lang, country] = code.split('-');
   const c = countries[country];
   if (!c) throw new Error(`Unknown locale "${code}": add its country to src/locales.ts`);

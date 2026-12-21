@@ -86,6 +86,10 @@ describe('layout', () => {
     expect(LOCALES).not.toContain(SOURCE_LOCALE);
   });
 
+  it("gives each market its site base URL, for editors' {{site}} links", () => {
+    expect(locale('sv-SE').site).toBe('https://example.com/sv-se');
+  });
+
   it('rejects unknown locales instead of rendering a wrong legal entity', async () => {
     await expect(renderEmail({ ...doc, locale: 'xx-XX' })).rejects.toThrow(/Unknown locale/);
   });

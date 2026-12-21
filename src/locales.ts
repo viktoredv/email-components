@@ -58,7 +58,7 @@ const labels: Record<string, { help: string; privacy: string; why: string }> = {
 };
 
 const RTL = new Set(['ar', 'he']);
-export type Locale = { code: string; lang: string; dir: 'ltr' | 'rtl'; entity: string; address: string; links: { help: string; privacy: string }; labels: typeof labels.en };
+export type Locale = { code: string; lang: string; dir: 'ltr' | 'rtl'; entity: string; address: string; site: string; links: { help: string; privacy: string }; labels: typeof labels.en };
 
 export const LOCALES = [
   'sv-SE', 'da-DK', 'nb-NO', 'fi-FI', 'sv-FI', 'de-DE', 'de-AT', 'de-CH', 'fr-CH', 'it-CH', 'fr-FR', 'fr-BE', 'nl-BE', 'nl-NL', 'en-GB', 'en-IE',
@@ -73,11 +73,11 @@ export const SOURCE_LOCALE = 'EN-R1';
 export function locale(code = 'en-GB'): Locale {
   if (code === SOURCE_LOCALE) {
     const base = 'https://example.com';
-    return { code: 'en', lang: 'en', dir: 'ltr', entity: '[Market entity]', address: '[Market address]', links: { help: `${base}/customer-service`, privacy: `${base}/privacy` }, labels: labels.en };
+    return { code: 'en', lang: 'en', dir: 'ltr', entity: '[Market entity]', address: '[Market address]', site: base, links: { help: `${base}/customer-service`, privacy: `${base}/privacy` }, labels: labels.en };
   }
   const [lang, country] = code.split('-');
   const c = countries[country];
   if (!c) throw new Error(`Unknown locale "${code}": add its country to src/locales.ts`);
   const base = `https://example.com/${code.toLowerCase()}`;
-  return { code, lang, dir: RTL.has(lang) ? 'rtl' : 'ltr', ...c, links: { help: `${base}/customer-service`, privacy: `${base}/privacy` }, labels: labels[lang] ?? labels.en };
+  return { code, lang, dir: RTL.has(lang) ? 'rtl' : 'ltr', ...c, site: base, links: { help: `${base}/customer-service`, privacy: `${base}/privacy` }, labels: labels[lang] ?? labels.en };
 }

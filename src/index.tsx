@@ -65,7 +65,7 @@ export const blocks: Record<string, BlockDef> = {
 export type Block = { id: string; type: string };
 export type Content = Record<string, Record<string, string>>; // blockId -> field -> value
 export type EmailDoc = { subject: string; preview?: string; locale?: string; blocks: Block[]; content: Content };
-export { LOCALES, SOURCE_LOCALE } from './locales';
+export { LOCALES, SOURCE_LOCALE, locale } from './locales';
 // For editors that draw an inline canvas: the same tokens the components use, so the canvas follows the repo.
 export { theme } from './theme';
 

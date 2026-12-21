@@ -8,7 +8,7 @@ export function Footer({ locale }: { locale: Locale }) {
   const small = { ...type.small, color: color.muted, margin: 0 };
   const link = { ...type.small, ...theme.link, color: color.text };
   return (
-    <Section data-part="footer" style={{ padding: `${space.lg} ${space.md}`, background: color.page }}>
+    <Section data-part="footer" style={{ padding: space.md, background: color.page }}>
       <Text style={{ ...small, marginBottom: space.sm }}>
         <Link href={locale.links.help} style={link}>{locale.labels.help}</Link>
         {'  ·  '}
